@@ -2,4 +2,10 @@
 <resources>
     <!-- Matches the M3 dark surface for the coral seed. -->
     <color name="rx_window_background">#FF1A1110</color>
+
+    <color name="rx_splash_background">@android:color/system_primary_container_dark</color>
+    <color name="rx_splash_foreground">@android:color/system_on_primary_container_dark</color>
+    <!-- Coral scheme Primary30 / Primary90. -->
+    <color name="rx_splash_coral_background">#FF8A2316</color>
+    <color name="rx_splash_coral_foreground">#FFFFDAD4</color>
 </resources>

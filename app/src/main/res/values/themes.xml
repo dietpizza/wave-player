@@ -2,9 +2,12 @@
 <resources>
 
     <!--
-        DayNight window theme: the window background (and the system splash) follow the system
-        light/dark setting and match the app's surface colour, so there's no flash before the
-        first Compose frame. MainActivity holds that frame until the saved appearance is loaded.
+        DayNight window theme: the window background follows the system light/dark setting and
+        matches the app's surface colour, so there's no flash before the first Compose frame.
+        MainActivity holds that frame until the saved appearance is loaded.
+
+        The system splash shows the wave glyph on primaryContainer in the wallpaper (dynamic)
+        palette.
     -->
     <style name="Theme.RxPlayer" parent="android:Theme.DeviceDefault.DayNight">
         <!-- No public DayNight.NoActionBar framework style exists, so drop the action bar here. -->
@@ -12,6 +15,36 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/rx_window_background</item>
         <item name="android:colorBackground">@color/rx_window_background</item>
-        <item name="android:windowSplashScreenBackground">@color/rx_window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/rx_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_wave</item>
+        <item name="rxSplashForeground">@color/rx_splash_foreground</item>
+    </style>
+
+    <!--
+        Splash themes for the in-app appearance settings. MainActivity passes one to
+        SplashScreen.setSplashScreenTheme(), which the system uses from the next cold start, so
+        the splash follows "Dynamic colour" and a forced light/dark mode too. Dynamic + follow
+        system is Theme.RxPlayer itself.
+    -->
+    <style name="Theme.RxPlayer.Splash" />
+    <style name="Theme.RxPlayer.Splash.DynamicLight">
+        <item name="android:windowSplashScreenBackground">@android:color/system_primary_container_light</item>
+        <item name="rxSplashForeground">@android:color/system_on_primary_container_light</item>
+    </style>
+    <style name="Theme.RxPlayer.Splash.DynamicDark">
+        <item name="android:windowSplashScreenBackground">@android:color/system_primary_container_dark</item>
+        <item name="rxSplashForeground">@android:color/system_on_primary_container_dark</item>
+    </style>
+    <style name="Theme.RxPlayer.Splash.Coral">
+        <item name="android:windowSplashScreenBackground">@color/rx_splash_coral_background</item>
+        <item name="rxSplashForeground">@color/rx_splash_coral_foreground</item>
+    </style>
+    <style name="Theme.RxPlayer.Splash.CoralLight">
+        <item name="android:windowSplashScreenBackground">#FFFFDAD4</item>
+        <item name="rxSplashForeground">#FF8A2316</item>
+    </style>
+    <style name="Theme.RxPlayer.Splash.CoralDark">
+        <item name="android:windowSplashScreenBackground">#FF8A2316</item>
+        <item name="rxSplashForeground">#FFFFDAD4</item>
     </style>
 </resources>

@@ -4,4 +4,14 @@
     <color name="rx_coral">#FFFF5A4E</color>
     <!-- Matches the M3 light surface for the coral seed, so the window/splash doesn't flash. -->
     <color name="rx_window_background">#FFFFF8F6</color>
+
+    <!--
+        System splash = M3 primaryContainer / onPrimaryContainer. The dynamic pair is the wallpaper (Material You) palette, the same platform
+        colours Compose's dynamicLightColorScheme reads on API 34+.
+    -->
+    <color name="rx_splash_background">@android:color/system_primary_container_light</color>
+    <color name="rx_splash_foreground">@android:color/system_on_primary_container_light</color>
+    <!-- Coral scheme Primary90 / Primary30, for when dynamic colour is turned off. -->
+    <color name="rx_splash_coral_background">#FFFFDAD4</color>
+    <color name="rx_splash_coral_foreground">#FF8A2316</color>
 </resources>
