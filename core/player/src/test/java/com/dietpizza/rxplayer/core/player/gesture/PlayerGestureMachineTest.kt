@@ -42,6 +42,26 @@ class PlayerGestureMachineTest {
     }
 
     @Test
+    fun horizontalDragFromASideEdgeDoesNotSeek() {
+        m.widthPx = 1000f
+        m.edgeLeftPx = 40f
+        m.edgeRightPx = 40f
+        for ((from, to) in listOf(10f to 300f, 990f to 700f)) {
+            m.onDown(0, from, 100f)
+            m.onMove(20, to, 100f, 1, 0f)
+            m.onMove(40, to + 50f, 100f, 1, 0f)
+            m.onUp(60)
+        }
+        assertEquals(emptyList<String>(), sink.events)
+        // Just inside the strips still seeks, and taps on the edge still work.
+        m.onDown(1000, 50f, 100f)
+        m.onMove(1020, 300f, 100f, 1, 0f)
+        m.onUp(1040)
+        tap(2000, x = 10f)
+        assertEquals(listOf("seek+", "seek-", "tap"), sink.events)
+    }
+
+    @Test
     fun singleTapFiresImmediatelyOnUp() {
         m.onDown(0, 100f, 100f)
         assertEquals(emptyList<String>(), sink.events)

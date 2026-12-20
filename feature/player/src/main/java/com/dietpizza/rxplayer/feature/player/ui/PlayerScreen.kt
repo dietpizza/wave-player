@@ -48,11 +48,14 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -118,6 +121,12 @@ fun FullPlayer(
             doubleTapSlopPx = with(density) { 100.dp.toPx() },
         )
     }
+    // Side strips left to the system back gesture; the minimum covers insets that report 0.
+    val gestureInsets = WindowInsets.systemGestures
+    val layoutDirection = LocalLayoutDirection.current
+    val minEdgePx = with(density) { MIN_SEEK_EDGE.toPx() }
+    val edgeLeftPx = maxOf(gestureInsets.getLeft(density, layoutDirection).toFloat(), minEdgePx)
+    val edgeRightPx = maxOf(gestureInsets.getRight(density, layoutDirection).toFloat(), minEdgePx)
     val motion = MaterialTheme.motionScheme
     val spatial = motion.defaultSpatialSpec<Float>()
     val currentOnMinimize by rememberUpdatedState(onMinimize)
@@ -142,6 +151,8 @@ fun FullPlayer(
         machine.longPressEnabled = settings.longPressSpeedEnabled && !ui.locked
         machine.verticalDownEnabled = settings.swipeDownToClose && !ui.locked
         machine.pinchEnabled = settings.pinchToZoom && !ui.locked
+        machine.edgeLeftPx = edgeLeftPx
+        machine.edgeRightPx = edgeRightPx
     }
 
     // Re-apply aspect/zoom whenever the container or the video size changes (rotation, new item).
@@ -185,6 +196,7 @@ fun FullPlayer(
             .onSizeChanged {
                 handler.widthPx = it.width.toFloat()
                 handler.heightPx = it.height.toFloat()
+                machine.widthPx = it.width.toFloat()
                 handler.relayout()
             }
             .then(if (inPip) Modifier else Modifier.playerGestures(machine)),
@@ -280,6 +292,8 @@ fun FullPlayer(
         resumePrompt?.let { prompt -> ResumeDialog(prompt, controller, onBack) }
     }
 }
+
+private val MIN_SEEK_EDGE = 24.dp
 
 internal const val DISMISS_SHRINK = 0.2f
 internal const val DISMISS_FADE = 0.6f

@@ -52,7 +52,8 @@ interface PlayerGestureSink {
  *
  * Rules:
  * - Touch slop locks the axis: |dx| > |dy| → horizontal seek; downward → swipe-down; upward →
- *   ignored. A second finger before the lock → pinch. Once locked, nothing else can take over.
+ *   ignored. A horizontal drag that began in a side edge strip never seeks: it belongs to the
+ *   system back gesture. A second finger before the lock → pinch. Once locked, nothing else can take over.
  * - A tap emits [PlayerGestureSink.onSingleTap] on up, immediately. A second down within
  *   [doubleTapTimeoutMs] of that up (and within [doubleTapSlopPx]) emits a double tap; when the
  *   sink allows it ([PlayerGestureSink.canChainDoubleTap]) each further quick tap emits another.
@@ -70,6 +71,11 @@ class PlayerGestureMachine(
     var longPressEnabled: Boolean = true
     var verticalDownEnabled: Boolean = true
     var pinchEnabled: Boolean = true
+
+    /** Surface width and the side strips where a drag can't seek. 0 = no strip. */
+    var widthPx: Float = 0f
+    var edgeLeftPx: Float = 0f
+    var edgeRightPx: Float = 0f
 
     enum class Mode { Idle, Pending, LongPress, Seek, SwipeDown, Pinch, Swallow }
 
@@ -140,6 +146,7 @@ class PlayerGestureMachine(
                 originX = x
                 originY = y
                 mode = when {
+                    abs(dx) > abs(dy) && startedAtSideEdge() -> Mode.Swallow
                     abs(dx) > abs(dy) -> Mode.Seek.also { sink.onHorizontalSeekStart() }
                     dy > 0 && verticalDownEnabled -> Mode.SwipeDown.also { sink.onVerticalDownStart() }
                     else -> Mode.Swallow
@@ -199,6 +206,9 @@ class PlayerGestureMachine(
             sink.onLongPressStart(downX, downY)
         }
     }
+
+    private fun startedAtSideEdge() =
+        downX < edgeLeftPx || (widthPx > 0f && downX > widthPx - edgeRightPx)
 
     private fun withinSlop(dx: Float, dy: Float, slop: Float) = dx * dx + dy * dy <= slop * slop
 
